@@ -4,8 +4,8 @@
 
 - ✅ **源码已推上 GitHub**（`mobius-2046/dsh-config-sync-lite`，main），`assets/icon-180.png` 的 raw 链接已可用（200 / 180×180 PNG）
 - ✅ 包已就绪：`npm pack` / `npm publish --dry-run` 通过
-- ⬜ **只剩 npm publish**（账号 2FA：用动态码或带 Bypass 2FA 的 token）
-- ⬜ 发布成功后再提交 awesome-dsh-plugin 的 PR
+- ✅ **已发布到 npm**：`dsh-config-sync-lite@0.1.0`（走 GitHub Actions + `secrets.NPM_TOKEN`，workflow 运行成功）
+- ⬜ **只剩** awesome-dsh-plugin 的 PR（在作者账号下 fork 提交）
 
 ## 1. npm：走 GitHub Actions（推荐，不受本机 2FA 限制）
 
