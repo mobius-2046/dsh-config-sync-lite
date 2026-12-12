@@ -8,7 +8,7 @@
 
 ## 同步设置
 
-四项都可在面板里改，存在 `$DSH_HOME/dsh-config-sync-lite.json`（跟本机走，不随仓库同步）：
+都在 **设置 → 配置同步** 里改（面板只显示摘要），存在 `$DSH_HOME/dsh-config-sync-lite.json`（跟本机走，不随仓库同步）：
 
 - **本机仓库目录** —— 默认 `~/dsh-config`
 - **远端地址** —— `https://`、`ssh://`、`git@host:path`、`file://`，或一个绝对路径（本机/网络盘目录）

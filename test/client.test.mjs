@@ -25,7 +25,7 @@ function loadModule() {
   })
 }
 
-test('注册 main 与 sidebar.panellist，label 走文案表', () => {
+test('注册 main、sidebar.panellist 与 settings.section，label 走文案表', () => {
   const module = loadModule()
   const registered = []
   let label = ''
@@ -45,9 +45,10 @@ test('注册 main 与 sidebar.panellist，label 走文案表', () => {
     },
   }
   module.apply(ctx)
-  assert.equal(registered.length, 2)
+  assert.equal(registered.length, 3)
   assert.ok(registered.some((r) => r.opts.name === 'main' && r.opts.key === module.__test.PANEL_ID))
   assert.ok(registered.some((r) => r.opts.name === 'sidebar.panellist' && r.opts.id === module.__test.PANEL_ID))
+  assert.ok(registered.some((r) => r.opts.name === 'settings.section' && r.opts.id === `${module.__test.PANEL_ID}-settings`), '设置页应有配置同步一节')
   assert.equal(label, '配置同步', '侧栏标签应显示中文文案而不是 key')
 })
 

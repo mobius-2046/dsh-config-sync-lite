@@ -1,6 +1,6 @@
 {
   "name": "dsh-config-sync-lite",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "description": "Sync a DSH profile across machines from the sidebar: capture/push, semantic pull, apply, backups and restore.",
   "type": "module",
   "license": "MIT",

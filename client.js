@@ -55,6 +55,11 @@ window.__ModuleLoader__.load({
       effectiveRepo: '生效目录',
       effectiveRemote: '生效远端',
       settingsHint: '留空则用默认值；远端支持 https://、ssh://、git@host:path、file:// 或绝对路径。',
+      settingsNav: '配置同步',
+      settingsTitle: '配置同步',
+      settingsIntro: '这些值只存在本机（$DSH_HOME/dsh-config-sync-lite.json），不随仓库同步。改完立刻对下一次推送/拉取生效。',
+      settingsSaved: '已保存',
+      settingsGo: '在 设置 → 配置同步 里修改',
       initTitle: '还没有同步仓库',
       initHint: '填一个远端地址，插件会建仓库、抓取本机配置、提交并推送。也可以先保存「同步设置」再回来初始化。',
       init: '初始化仓库',
@@ -108,6 +113,11 @@ window.__ModuleLoader__.load({
       effectiveRepo: 'Effective directory',
       effectiveRemote: 'Effective remote',
       settingsHint: 'Empty fields fall back to defaults. Remote accepts https://, ssh://, git@host:path, file:// or an absolute path.',
+      settingsNav: 'Config sync',
+      settingsTitle: 'Config sync',
+      settingsIntro: 'These values live on this machine only ($DSH_HOME/dsh-config-sync-lite.json) and never sync through the repo. Changes apply to the next push or pull.',
+      settingsSaved: 'Saved',
+      settingsGo: 'Edit under Settings → Config sync',
       initTitle: 'No sync repository yet',
       initHint: 'Enter a remote URL and the plugin will create the repo, capture this machine, commit and push. You can also save Sync settings first.',
       init: 'Initialize repository',
@@ -152,8 +162,6 @@ window.__ModuleLoader__.load({
       const [busy, setBusy] = React.useState('')
       const [result, setResult] = React.useState(null)
       const [cfg, setCfg] = React.useState(null)
-      const [edit, setEdit] = React.useState(false)
-      const [form, setForm] = React.useState({ repoPath: '', remoteUrl: '', branch: '', profile: '', files: '', includeAgents: true, backupKeep: '' })
       const [initUrl, setInitUrl] = React.useState('')
 
       const t = (key, vars) => {
@@ -198,22 +206,6 @@ window.__ModuleLoader__.load({
         }
       }
 
-      const saveSettings = async () => {
-        setBusy('settings')
-        setResult(null)
-        try {
-          const res = await fetch(`${API}/settings`, {
-            method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
-            body: JSON.stringify(form),
-          })
-          const data = await res.json()
-          setResult({ action: 'settings', ok: Boolean(data.ok), data })
-          if (data.ok) { setEdit(false); await load() }
-        } catch (error) {
-          setResult({ action: 'settings', ok: false, data: { error: String(error) } })
-        } finally { setBusy('') }
-      }
-
       const doInit = async () => {
         setBusy('init')
         setResult(null)
@@ -229,16 +221,6 @@ window.__ModuleLoader__.load({
           setResult({ action: 'init', ok: false, data: { error: String(error) } })
         } finally { setBusy('') }
       }
-
-      const field = (key, label) => h('div', { style: { ...row, marginTop: 6 } },
-        h('span', { style: { ...muted, width: 110, flex: '0 0 110px' } }, label),
-        h('input', {
-          style: { flex: 1, minWidth: 220, padding: '4px 8px', borderRadius: 6, fontSize: 13, color: 'inherit', background: 'transparent', border: '1px solid var(--dsw-color-border, rgba(128,128,128,.45))' },
-          value: form[key] ?? '',
-          placeholder: key === 'remoteUrl' ? 'git@host:owner/repo.git' : key === 'repoPath' ? '~/dsh-config' : key === 'profile' ? 'desktop' : 'main',
-          onChange: (e) => setForm({ ...form, [key]: e.target.value }),
-          placeholder: key === 'files' ? 'package.json, cordis.patch.yml' : (key === 'backupKeep' ? '10' : undefined),
-        }))
 
       const stateText = status?.state === 'ok' ? t('stateOk') : status?.state === 'missing' ? t('stateMissing') : t('stateNorepo')
       const tone = status?.state !== 'ok' ? 'bad' : status?.diverged ? 'bad' : status?.behind || (status?.ahead > 0) || status?.dirty ? 'warn' : 'ok'
@@ -279,41 +261,14 @@ window.__ModuleLoader__.load({
         h('div', { style: box },
           h('div', { style: { ...row, justifyContent: 'space-between' } },
             h('strong', null, t('settings')),
-            h('button', {
-              style: btn(false),
-              disabled: Boolean(busy),
-              onClick: () => {
-                if (!edit) {
-                  const s = cfg?.settings ?? {}
-                  setForm({
-                    repoPath: s.repoPath ?? '', remoteUrl: s.remoteUrl ?? '', branch: s.branch ?? '',
-                    profile: s.profile ?? '',
-                    files: Array.isArray(s.files) ? s.files.join(', ') : (s.files ?? ''),
-                    includeAgents: s.includeAgents !== false,
-                    backupKeep: s.backupKeep ?? '',
-                  })
-                }
-                setEdit(!edit)
-              },
-            }, edit ? t('cancel') : t('edit'))),
+            h('span', { style: muted }, t('settingsGo'))),
           cfg ? h('div', { style: row }, h('span', { style: muted }, t('effectiveRepo')), h('code', null, cfg.effective?.repo ?? '')) : null,
           cfg ? h('div', { style: row }, h('span', { style: muted }, t('effectiveRemote')), h('code', null, cfg.effective?.remoteUrl || '—')) : null,
-          edit ? h('div', null,
-            field('repoPath', t('repoPath')),
-            field('remoteUrl', t('remoteUrl')),
-            field('branch', t('branch')),
-            field('profile', t('profile')),
-            field('files', t('files')),
-            h('div', { style: { ...row, marginTop: 6 } },
-              h('span', { style: { ...muted, width: 110, flex: '0 0 110px' } }, t('includeAgents')),
-              h('input', {
-                type: 'checkbox', checked: form.includeAgents !== false,
-                onChange: (e) => setForm({ ...form, includeAgents: e.target.checked }),
-              })),
-            field('backupKeep', t('backupKeep')),
-            h('div', { style: { ...row, marginTop: 8 } },
-              h('button', { style: btn(true), disabled: Boolean(busy), onClick: saveSettings }, busy === 'settings' ? t('busy') : t('save')),
-              h('span', { style: muted }, t('settingsHint')))) : null),
+          cfg ? h('div', { style: row },
+            h('span', { style: muted }, t('branch')), h('code', null, cfg.effective?.branch ?? ''),
+            h('span', { style: { ...muted, marginLeft: 10 } }, t('profile')), h('code', null, cfg.effective?.profile ?? ''),
+            h('span', { style: { ...muted, marginLeft: 10 } }, t('files')), h('code', null, String((cfg.effective?.files ?? []).length)),
+            h('span', { style: { ...muted, marginLeft: 10 } }, t('backupKeep')), h('code', null, String(cfg.effective?.backupKeep ?? ''))) : null),
 
         status && status.state !== 'ok' ? h('div', { style: box },
           h('strong', null, t('initTitle')),
@@ -353,6 +308,104 @@ window.__ModuleLoader__.load({
                   h('button', { style: btn(false), disabled: Boolean(busy), onClick: () => run('restore', { method: 'POST', body: JSON.stringify({ backup: b.name }) }) }, t('restore')))))))
     }
 
+    const tr = (key, vars) => {
+      const pack = String(document.documentElement.lang || '').toLowerCase().startsWith('en') ? en : zh
+      let text = pack[key] ?? zh[key] ?? key
+      for (const [k, v] of Object.entries(vars ?? {})) text = text.replace(`{${k}}`, String(v))
+      return text
+    }
+
+    const inputStyle = {
+      flex: 1, minWidth: 220, padding: '4px 8px', borderRadius: 6, fontSize: 13,
+      color: 'inherit', background: 'transparent',
+      border: '1px solid var(--dsw-color-border, rgba(128,128,128,.45))',
+    }
+
+    function SettingsForm({ standalone }) {
+      const [cfg, setCfg] = React.useState(null)
+      const [form, setForm] = React.useState({
+        repoPath: '', remoteUrl: '', branch: '', profile: '', files: '', includeAgents: true, backupKeep: '',
+      })
+      const [busy, setBusy] = React.useState(false)
+      const [msg, setMsg] = React.useState('')
+      const [err, setErr] = React.useState('')
+
+      React.useEffect(() => {
+        let alive = true
+        fetch(`${API}/settings`, { credentials: 'same-origin' })
+          .then((r) => r.json())
+          .then((data) => {
+            if (!alive) return
+            setCfg(data)
+            const s = data.settings ?? {}
+            setForm({
+              repoPath: s.repoPath ?? '', remoteUrl: s.remoteUrl ?? '', branch: s.branch ?? '', profile: s.profile ?? '',
+              files: Array.isArray(s.files) ? s.files.join(', ') : (s.files ?? ''),
+              includeAgents: s.includeAgents !== false,
+              backupKeep: s.backupKeep ?? '',
+            })
+          })
+          .catch(() => {})
+        return () => { alive = false }
+      }, [])
+
+      const save = async () => {
+        setBusy(true); setErr(''); setMsg('')
+        try {
+          const res = await fetch(`${API}/settings`, {
+            method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(form),
+          })
+          const data = await res.json()
+          if (!data.ok) throw new Error(data.error || 'save failed')
+          setCfg(data)
+          setMsg(tr('settingsSaved'))
+        } catch (error) {
+          setErr(String(error?.message ?? error))
+        } finally {
+          setBusy(false)
+        }
+      }
+
+      const field = (key, label, hint) => h('div', { key, style: { marginTop: 8 } },
+        h('div', { style: { ...muted, marginBottom: 2 } }, label),
+        h('input', {
+          style: inputStyle,
+          value: form[key] ?? '',
+          placeholder: key === 'remoteUrl' ? 'git@host:owner/repo.git'
+            : key === 'repoPath' ? '~/dsh-config'
+              : key === 'files' ? 'package.json, cordis.patch.yml'
+                : key === 'backupKeep' ? '10'
+                  : key === 'profile' ? 'desktop' : 'main',
+          onChange: (e) => setForm({ ...form, [key]: e.target.value }),
+        }),
+        hint ? h('div', { style: { ...muted, marginTop: 2 } }, hint) : null)
+
+      return h('div', { style: { padding: standalone ? 16 : 0, maxWidth: 720 } },
+        standalone ? h('div', { style: { marginBottom: 4 } }, h('strong', { style: { fontSize: 15 } }, tr('settingsTitle'))) : null,
+        h('div', { style: { ...muted, marginBottom: 8 } }, tr('settingsIntro')),
+        cfg?.effective ? h('div', { style: { ...muted, marginBottom: 4 } },
+          `${tr('effectiveRepo')}: ${cfg.effective.repo} · ${tr('effectiveRemote')}: ${cfg.effective.remoteUrl || '—'}`) : null,
+        field('repoPath', tr('repoPath')),
+        field('remoteUrl', tr('remoteUrl')),
+        field('branch', tr('branch')),
+        field('profile', tr('profile')),
+        field('files', tr('files'), tr('filesHint')),
+        h('div', { style: { marginTop: 10 } },
+          h('label', { style: { ...muted, display: 'flex', gap: 6, alignItems: 'center' } },
+            h('input', {
+              type: 'checkbox', checked: form.includeAgents !== false,
+              onChange: (e) => setForm({ ...form, includeAgents: e.target.checked }),
+            }),
+            tr('includeAgents'))),
+        field('backupKeep', tr('backupKeep')),
+        h('div', { style: { marginTop: 12, display: 'flex', gap: 10, alignItems: 'center' } },
+          h('button', { style: btn(true), disabled: busy, onClick: save }, busy ? tr('busy') : tr('save')),
+          msg ? h('span', { style: { color: '#2ea043', fontSize: 12 } }, msg) : null,
+          err ? h('span', { style: { color: '#f85149', fontSize: 12 } }, err) : null),
+        h('div', { style: { ...muted, marginTop: 6 } }, tr('settingsHint')))
+    }
+
     return {
       inject: ['slots', 'locale'],
       /** 供测试核对文案键是否齐全（Loader 忽略额外字段）。 */
@@ -373,6 +426,15 @@ window.__ModuleLoader__.load({
           locale: NS,
           label: () => t('panel'),
         }, Icon))
+
+        // 设置项放进「设置」页，面板只留摘要与入口
+        ctx.slots.inject('settings.section', () => ctx.slots.register({
+          name: 'settings.section',
+          id: `${PANEL_ID}-settings`,
+          order: 60,
+          locale: NS,
+          label: () => t('settingsNav'),
+        }, SettingsForm))
       },
     }
   },
