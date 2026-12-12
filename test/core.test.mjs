@@ -34,7 +34,9 @@ test('仓库不存在 / 不是仓库时给出明确状态', () => {
 
 test('capture → push：把本机 profile 与全局约束送进仓库', () => {
   seedProfile()
-  sh(root, 'init', '--bare', bare)
+  // 必须显式 -b main：CI 上的 git 没有 init.defaultBranch，裸库 HEAD 会指向 master，
+  // 之后 clone 出来的工作区就是空的，测试会在无关的地方炸。
+  sh(root, 'init', '--bare', '-b', 'main', bare)
   mkdirSync(repo, { recursive: true }); sh(repo, 'init', '-q', '-b', 'main')
   sh(repo, 'remote', 'add', 'origin', bare)
   const written = core.capture(repo)
@@ -47,6 +49,7 @@ test('capture → push：把本机 profile 与全局约束送进仓库', () => {
 
 test('pull：语义合并远端新增，并铺回本机', () => {
   execFileSync('git', ['clone', '-q', bare, other])
+  assert.ok(existsSync(join(other, 'profile/package.json')), 'clone 出来的工作区应有 profile/package.json')
   sh(other, 'config', 'user.name', 'b'); sh(other, 'config', 'user.email', 'b@x')
   const pkg = JSON.parse(readFileSync(join(other, 'profile/package.json'), 'utf8'))
   pkg.dsh.profile.bundles.push('dsh-code-index')
