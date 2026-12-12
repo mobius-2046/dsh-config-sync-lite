@@ -111,3 +111,23 @@ test('init：从空目录建仓库、推到一个本地 bare 远端', async () =
   const refs = execFileSync('git', ['--git-dir', bare, 'for-each-ref', '--format=%(refname)'], { encoding: 'utf8' })
   assert.match(refs, /refs\/heads\/main/)
 })
+
+test('settings：未配置远端时回落到仓库 origin', async () => {
+  const { execFileSync } = await import('node:child_process')
+  const { mkdirSync } = await import('node:fs')
+  const { mkdtempSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const dir = mkdtempSync(join(tmpdir(), 'csl-eff-'))
+  const repo = join(dir, 'repo')
+  mkdirSync(repo, { recursive: true })
+  execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: repo })
+  execFileSync('git', ['remote', 'add', 'origin', 'git@example.com:me/sync.git'], { cwd: repo })
+  // 清空设置里的远端，确保走回落
+  const { writeSettings, effectiveConfig, readSettings } = await import('../lib/core.js')
+  writeSettings({ repoPath: repo, remoteUrl: '' })
+  assert.equal(readSettings().remoteUrl, '')
+  const eff = effectiveConfig()
+  assert.equal(eff.repo, repo)
+  assert.equal(eff.remoteUrl, 'git@example.com:me/sync.git')
+})

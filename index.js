@@ -5,7 +5,7 @@
 
 import {
   apply as applyRepo, defaultRepoPath, initRepo, listBackups, pruneBackups, pullFlow, pushFlow,
-  readSettings, resolveConfig, restore, status, writeSettings,
+  effectiveConfig, readSettings, restore, status, writeSettings,
 } from './lib/core.js'
 
 const PREFIX = '/api/config-sync-lite'
@@ -50,14 +50,14 @@ export const routes = [
     fetch: async (request) => {
       try {
         if (request.method === 'GET') {
-          return json({ ok: true, settings: readSettings(), effective: resolveConfig() })
+          return json({ ok: true, settings: readSettings(), effective: effectiveConfig() })
         }
         const body = await bodyOf(request)
         const saved = writeSettings({
           repoPath: body.repoPath, remoteUrl: body.remoteUrl, branch: body.branch, profile: body.profile,
           files: body.files, includeAgents: body.includeAgents, backupKeep: body.backupKeep,
         })
-        return json({ ok: true, settings: saved, effective: resolveConfig() })
+        return json({ ok: true, settings: saved, effective: effectiveConfig() })
       } catch (error) { return fail(error) }
     },
   },
@@ -68,7 +68,7 @@ export const routes = [
     fetch: async (request) => {
       try {
         const body = await bodyOf(request)
-        const cfg = resolveConfig()
+        const cfg = effectiveConfig()
         const result = initRepo({
           repo: body.repo || cfg.repo,
           remoteUrl: body.remoteUrl || cfg.remoteUrl,
