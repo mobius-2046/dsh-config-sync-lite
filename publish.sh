@@ -6,8 +6,29 @@
 set -eu
 cd "$(dirname "$0")"
 OTP=${1:-}
+
+# 可选：用「带 Bypass 2FA 的细粒度 token」发布，避免每次要动态码。
+#   NPM_TOKEN=npm_xxx ./publish.sh
+# token 只写进临时 npmrc，退出时删除，不落到 ~/.npmrc。
+if [ -n "${NPM_TOKEN:-}" ]; then
+  tmp_rc=$(mktemp "${TMPDIR:-/tmp}/dsh-publish-XXXXXX")
+  chmod 600 "$tmp_rc"
+  printf '//registry.npmjs.org/:_authToken=%s\n' "$NPM_TOKEN" > "$tmp_rc"
+  NPM_CONFIG_USERCONFIG="$tmp_rc"
+  export NPM_CONFIG_USERCONFIG
+  trap 'rm -f "$tmp_rc"' EXIT INT TERM
+  echo "使用 NPM_TOKEN 发布（临时 npmrc，退出即删）"
+fi
+
 who=$(npm whoami --registry=https://registry.npmjs.org/ 2>/dev/null || true)
-[ -n "$who" ] || { echo "先登录：npm login --registry=https://registry.npmjs.org/" >&2; exit 1; }
+if [ -z "$who" ]; then
+  if [ -n "${NPM_TOKEN:-}" ]; then
+    echo "NPM_TOKEN 无效或没有发布权限（whoami 失败）。" >&2
+  else
+    echo "先登录：npm login --registry=https://registry.npmjs.org/" >&2
+  fi
+  exit 1
+fi
 echo "npm 用户：$who"
 name=$(node -p "require('./package.json').name")
 version=$(node -p "require('./package.json').version")
