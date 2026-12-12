@@ -59,5 +59,8 @@
   "homepage": "https://github.com/mobius-2046/dsh-config-sync-lite#readme",
   "bugs": {
     "url": "https://github.com/mobius-2046/dsh-config-sync-lite/issues"
+  },
+  "scripts": {
+    "test": "node --test test/core.test.mjs"
   }
 }

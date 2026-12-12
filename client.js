@@ -45,6 +45,8 @@ window.__ModuleLoader__.load({
       globalAgents: '全局 AGENTS.md',
       hint: '推送 = 抓本机 → 提交 → 推送；拉取 = 语义合并 → 提交 → 铺到本机（覆盖前自动备份）。',
       missingRepo: '没有找到仓库。先把仓库 clone 到 ~/dsh-config，或用环境变量 DSH_CONFIG_REPO 指定路径。',
+      gitMissing: '这台机器找不到 git，状态里的“待推送/待拉取”不可信；装好 git 再刷新。',
+      profile: 'profile',
     }
     const en = {
       panel: 'Config sync',
@@ -78,6 +80,8 @@ window.__ModuleLoader__.load({
       globalAgents: 'global AGENTS.md',
       hint: 'Push = capture → commit → push. Pull = semantic merge → commit → apply (auto-backup first).',
       missingRepo: 'No repo found. Clone it to ~/dsh-config or set DSH_CONFIG_REPO.',
+      gitMissing: 'git is not on PATH, so ahead/behind numbers are unreliable. Install git and refresh.',
+      profile: 'profile',
     }
 
     const muted = { color: 'var(--dsw-color-text-secondary, #888)', fontSize: 12 }
@@ -177,6 +181,8 @@ window.__ModuleLoader__.load({
                   h('span', { style: muted }, t('profileFiles')), h('span', null, String(status.profileFiles ?? 0)),
                   h('span', { style: { ...muted, marginLeft: 10 } }, t('globalAgents')), h(Badge, { tone: status.globalAgents ? 'ok' : 'warn' }, status.globalAgents ? '✓' : '—')),
                 status.lastSync ? h('div', { style: row }, h('span', { style: muted }, t('lastSync')), h('code', { style: { fontSize: 12 } }, status.lastSync)) : null,
+                h('div', { style: row }, h('span', { style: muted }, t('profile')), h('code', null, status.profile ?? '')),
+                status.git === false ? h('div', { style: { ...muted, marginTop: 6, color: '#d29922' } }, t('gitMissing')) : null,
                 status.state !== 'ok' ? h('div', { style: { ...muted, marginTop: 6 } }, t('missingRepo')) : null),
 
         h('div', { style: { ...row, marginBottom: 10 } },
