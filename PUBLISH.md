@@ -47,8 +47,7 @@ git push -u origin main
 ## 3. 投稿到 awesome-dsh-plugin（一个文件 = 全部投稿）
 
 PR 到 https://github.com/awesome-dsh-plugin/awesome-dsh-plugin ，
-新增 `data/plugins/<owner>__<repo>.yml`。内容已备好：把 [contrib/awesome-entry.yml](contrib/awesome-entry.yml)
-里的 `OWNER` 换成真实 GitHub 账号，文件名改成 `<owner>__dsh-config-sync-lite.yml` 即可（不要留注释）：
+新增 `data/plugins/<owner>__<repo>.yml`。内容已备好：投稿文件已按真实账号生成：[contrib/mobius-2046__dsh-config-sync-lite.yml](contrib/mobius-2046__dsh-config-sync-lite.yml)。PR 里把它放到 `data/plugins/` 下即可（文件名与 url 推出的 slug 一致，不要留注释）：
 
 要点（来自其 contributing.md）：
 
