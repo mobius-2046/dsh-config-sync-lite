@@ -36,7 +36,10 @@ export const routes = [
     methods: ['GET'],
     requestBody: 'buffered',
     fetch: async (request) => {
-      try { return json({ ok: true, ...status(repoOf(request)) }) } catch (error) { return fail(error) }
+      try {
+        const wantsFetch = /[?&]fetch=1\b/.test(String(request.url))
+        return json({ ok: true, ...status(repoOf(request), { fetch: wantsFetch }) })
+      } catch (error) { return fail(error) }
     },
   },
   {

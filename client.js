@@ -119,9 +119,9 @@ window.__ModuleLoader__.load({
         return text
       }
 
-      const load = React.useCallback(async () => {
+      const load = React.useCallback(async (withFetch = false) => {
         try {
-          const res = await fetch(`${API}/status`, { credentials: 'same-origin' })
+          const res = await fetch(`${API}/status${withFetch ? '?fetch=1' : ''}`, { credentials: 'same-origin' })
           setStatus(await res.json())
         } catch (error) {
           setStatus({ ok: false, error: String(error) })
@@ -162,7 +162,7 @@ window.__ModuleLoader__.load({
       return h('div', { style: { padding: 16, maxWidth: 720 } },
         h('div', { style: { ...row, justifyContent: 'space-between' } },
           h('strong', { style: { fontSize: 15 } }, t('title')),
-          h('button', { style: btn(false), onClick: load, disabled: Boolean(busy) }, t('refresh'))),
+          h('button', { style: btn(false), onClick: () => load(true), disabled: Boolean(busy) }, t('refresh'))),
 
         status === null
           ? h('div', { style: muted }, '…')
