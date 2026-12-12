@@ -1,15 +1,30 @@
 # dsh-config-sync-lite
 
-在侧栏里同步 DSH 配置：**推送 / 拉取并应用 / 只铺到本机 / 从备份恢复**。
+在 DSH 侧栏里同步配置：**推送 / 拉取并应用 / 只铺到本机 / 从备份恢复**。
 
-只同步这些，别的一律不碰：
+它只同步**配置**，别的一律不碰：
 
 - `profiles/<name>/package.json`、`cordis.patch.yml`、`pnpm-workspace.yaml`、`pnpm-lock.yaml`
 - `$DSH_HOME/AGENTS.md`（全局约束）
 
-**不同步**：`node_modules/`、`.credentials.yaml`、`sessions/`、`storages/`、工作区记录。
+**不同步**：`node_modules/`、`.credentials.yaml`、`sessions/`、`storages/`、工作区记录、`AGENTS.local.md`。
 
-## 仓库布局
+## 安装
+
+- 市场：「发现」里搜 `dsh-config-sync-lite`
+- 或命令行：`dsh plugin --profile <profile> add dsh-config-sync-lite`
+- 或插件页「添加插件」填包名
+
+装好后侧栏出现「配置同步」。
+
+## 配置
+
+| 环境变量 | 默认值 | 说明 |
+|---|---|---|
+| `DSH_CONFIG_REPO` | `~/dsh-config` | 配置仓库路径（仓库里是 `profile/` 与 `global/`，见下） |
+| `DSH_PROFILE` | `desktop` | 同步哪个 profile：读写 `profiles/<name>/` |
+
+仓库布局：
 
 ```
 <repo>/
@@ -17,16 +32,38 @@
   global/AGENTS.md
 ```
 
-默认仓库路径 `~/dsh-config`，可用环境变量 `DSH_CONFIG_REPO` 覆盖。
+## 使用
 
-## 合并规则
+面板顶部是状态：仓库、远端、分支、`一致 / 待推送 N / 待拉取 / 两边都有改动`、profile 文件数、全局 `AGENTS.md` 是否存在、最后一次提交。
 
-拉取时以 `git merge-base` 为基点做三方合并（不是文本合并）：
+- **推送**：抓本机 profile + 全局 `AGENTS.md` → 提交 → 对齐历史 → 推送
+- **拉取并应用**：fetch → 语义三方合并 → 提交 → 铺回本机（覆盖前自动备份）
+- **只铺到本机**：不拉不推，把仓库现有内容铺下来
+- **备份**：最近几次 `profile-<时间戳>`，一键恢复
+
+面板打开不联网；点「刷新」才会 `git fetch`。
+
+## 合并规则（拉取时）
+
+以 `git merge-base` 为基点做三方合并，**不是文本合并**：
 
 | 对象 | 规则 |
 |---|---|
-| `dsh.profile.bundles` | 并集，本机顺序保留，远端新增追加 |
+| `dsh.profile.bundles` | 并集；本机顺序保留，远端新增追加到末尾 |
 | `dependencies` | 谁改过用谁的；两边都改成不同版本 → 冲突，保留本机 |
 | `cordis.patch.yml` | 按 `id` 合并；两边都改且不同 → 冲突，保留本机 |
 
-有冲突时**不提交、不推送**，面板列出每条「本机 vs 远端」。
+有冲突时**不提交、不推送、不铺开**，面板列出每条「本机 vs 远端」。
+
+## 边界
+
+- 需要 Host 有 `git`；没有时面板会显式警告，而不是显示假的 ahead/behind
+- 不管 Git 认证：推送失败会把 git 原始错误显示出来，凭据交给系统 Git
+- 只在有浏览器连接面的组合（web / desktop）里注册面板；CLI/TUI 下静默
+- 合并只对齐「声明」，铺下来后要重启 DSH 才会重装依赖、重载插件
+
+## 开发
+
+```sh
+npm test        # node:test，真 git 仓库 + 临时 DSH_HOME，不碰你的真实配置
+```
