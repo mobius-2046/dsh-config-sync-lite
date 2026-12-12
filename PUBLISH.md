@@ -34,6 +34,7 @@ dsh plugin --profile desktop add dsh-config-sync-lite@0.1.0
 Gitee 地址会被直接拒。所以需要一个 **GitHub 公开仓库**（可以和 Gitee 那份镜像）。
 
 1. 在 GitHub 建空仓库 `dsh-config-sync-lite`（不要勾 README）。
+   仓库里已备好 `assets/icon-180.png`（180×180 位图，市场卡片用；SVG 不收，所以单独生成了 PNG）。
 2. 本目录已经是 git 仓库，加远端后推：
 
 ```sh
@@ -46,16 +47,8 @@ git push -u origin main
 ## 3. 投稿到 awesome-dsh-plugin（一个文件 = 全部投稿）
 
 PR 到 https://github.com/awesome-dsh-plugin/awesome-dsh-plugin ，
-新增 `data/plugins/<owner>__<repo>.yml`。假定 GitHub 账号是 `owner`：
-
-```yaml
-url: https://github.com/owner/dsh-config-sync-lite
-name: owner/dsh-config-sync-lite
-category: dev
-description:
-  en: Sync a DSH profile across machines from the sidebar: capture and push, semantic pull, apply, and restore backups.
-  zh: 在侧栏里同步 DSH 配置：抓取推送、语义合并拉取、铺回本机、备份恢复。
-```
+新增 `data/plugins/<owner>__<repo>.yml`。内容已备好：把 [contrib/awesome-entry.yml](contrib/awesome-entry.yml)
+里的 `OWNER` 换成真实 GitHub 账号，文件名改成 `<owner>__dsh-config-sync-lite.yml` 即可（不要留注释）：
 
 要点（来自其 contributing.md）：
 

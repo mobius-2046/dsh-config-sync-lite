@@ -11,8 +11,10 @@
     "./icon": "./icon.svg"
   },
   "files": [
+    "CHANGELOG.md",
     "LICENSE",
     "README.md",
+    "assets",
     "client.js",
     "cordis.patch.yml",
     "docs",
