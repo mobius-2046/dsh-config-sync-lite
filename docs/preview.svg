@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-label="Config sync panel preview">
+  <rect width="640" height="360" fill="#101418"/>
+  <rect x="28" y="28" width="584" height="304" rx="12" fill="#161c22" stroke="#2a333c"/>
+  <text x="52" y="66" fill="#e6edf3" font-family="system-ui" font-size="18" font-weight="600">配置同步</text>
+  <rect x="52" y="88" width="536" height="70" rx="8" fill="none" stroke="#2a333c"/>
+  <text x="68" y="112" fill="#8b98a5" font-family="system-ui" font-size="12">状态</text>
+  <rect x="110" y="100" width="64" height="18" rx="9" fill="#12351f"/>
+  <text x="122" y="113" fill="#3fb950" font-family="system-ui" font-size="11">一致</text>
+  <text x="68" y="140" fill="#8b98a5" font-family="system-ui" font-size="12">仓库</text>
+  <text x="110" y="140" fill="#e6edf3" font-family="ui-monospace" font-size="12">~/dsh-config</text>
+  <rect x="52" y="176" width="88" height="32" rx="6" fill="#247bbf"/>
+  <text x="74" y="197" fill="#fff" font-family="system-ui" font-size="13">推送</text>
+  <rect x="150" y="176" width="120" height="32" rx="6" fill="none" stroke="#2a333c"/>
+  <text x="166" y="197" fill="#e6edf3" font-family="system-ui" font-size="13">拉取并应用</text>
+  <rect x="52" y="228" width="536" height="84" rx="8" fill="none" stroke="#2a333c"/>
+  <text x="68" y="252" fill="#8b98a5" font-family="system-ui" font-size="12">备份</text>
+  <text x="68" y="276" fill="#e6edf3" font-family="ui-monospace" font-size="12">profile-20261212-101929</text>
+  <rect x="500" y="262" width="72" height="24" rx="5" fill="none" stroke="#2a333c"/>
+  <text x="518" y="279" fill="#e6edf3" font-family="system-ui" font-size="12">恢复</text>
+</svg>

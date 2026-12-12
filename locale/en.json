@@ -1,0 +1,11 @@
+{
+  "meta": {
+    "title": "Config sync",
+    "description": "Sync a DSH profile from the sidebar: capture and push, semantic pull, apply to this machine, backups and restore. Only the four profile files and the global AGENTS.md are synced — never sessions, node_modules or credentials."
+  },
+  "push": "Push",
+  "pull": "Pull & apply",
+  "apply": "Apply only",
+  "restore": "Restore",
+  "state": "State"
+}

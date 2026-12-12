@@ -1,0 +1,7 @@
+# 配置同步（精简版）：一个 Host 行。
+#
+# Host 半边只注册 /api/config-sync-lite/* 的路由（状态、推送、拉取、铺开、恢复），
+# 不注册工具、不改别人的行；浏览器半边（dsh.client）在侧栏注册一行 + 面板。
+- insert:
+    - id: config-sync-lite
+      name: 'dsh-config-sync-lite'

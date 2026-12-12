@@ -1,0 +1,11 @@
+{
+  "meta": {
+    "title": "配置同步",
+    "description": "在侧栏里同步 DSH 配置：抓取推送、语义合并拉取、铺回本机、备份与恢复。只同步 profile 的四个文件与全局 AGENTS.md，不碰会话、node_modules 和凭据。"
+  },
+  "push": "推送",
+  "pull": "拉取并应用",
+  "apply": "只铺到本机",
+  "restore": "恢复",
+  "state": "状态"
+}
