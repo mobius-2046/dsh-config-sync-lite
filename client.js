@@ -218,6 +218,8 @@ window.__ModuleLoader__.load({
 
     return {
       inject: ['slots', 'locale'],
+      /** 供测试核对文案键是否齐全（Loader 忽略额外字段）。 */
+      __test: { zh, en, PANEL_ID, NS },
       apply(ctx) {
         const dictionaries = { zh, en }
         ctx.effect(() => ctx.locale.register(NS, dictionaries), 'config-sync-lite: dictionaries')

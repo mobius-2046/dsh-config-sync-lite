@@ -61,6 +61,6 @@
     "url": "https://github.com/mobius-2046/dsh-config-sync-lite/issues"
   },
   "scripts": {
-    "test": "node --test test/core.test.mjs"
+    "test": "node --test test/core.test.mjs test/host.test.mjs test/client.test.mjs"
   }
 }
