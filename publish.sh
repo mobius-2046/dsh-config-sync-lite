@@ -11,14 +11,22 @@ who=$(npm whoami --registry=https://registry.npmjs.org/ 2>/dev/null || true)
 echo "npm 用户：$who"
 name=$(node -p "require('./package.json').name")
 version=$(node -p "require('./package.json').version")
-echo "发布 $name@$version（registry: npmjs.org）"
+echo "发布 ${name}@${version}（registry: npmjs.org）"
 echo "--- 包内容 ---"
 npm pack --dry-run 2>&1 | grep -E "total files|package size|Tarball Contents" -A20 | head -22
 echo "--- 发布 ---"
+set +e
 if [ -n "$OTP" ]; then
   npm publish --otp="$OTP"
 else
   npm publish
+fi
+rc=$?
+set -e
+if [ "$rc" -ne 0 ]; then
+  echo ""
+  echo "发布失败（exit ${rc}）。如果是 403 且提示 two-factor：动态码已过期，或需要带 Bypass 2FA 的 token。" >&2
+  exit "$rc"
 fi
 echo "--- 核对 ---"
 npm view "$name" version --registry=https://registry.npmjs.org/
