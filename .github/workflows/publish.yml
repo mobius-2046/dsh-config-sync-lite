@@ -59,8 +59,9 @@ jobs:
         run: |
           name=$(node -p "require('./package.json').name")
           version=$(node -p "require('./package.json').version")
-          for i in $(seq 1 8); do
-            got=$(npm view "${name}@${version}" version --registry=https://registry.npmjs.org/ 2>/dev/null || true)
+          # registry 的全局传播实测可达数分钟，给足 6 分钟窗口，避免把已发布的版本误判成失败
+          for i in $(seq 1 18); do
+            got=$(npm view "${name}@${version}" version --prefer-online --registry=https://registry.npmjs.org/ 2>/dev/null || true)
             if [ "$got" = "$version" ]; then
               echo "npm 上已可见 ${name}@${version}（第 ${i} 次查询）"
               exit 0
