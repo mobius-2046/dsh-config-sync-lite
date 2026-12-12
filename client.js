@@ -215,6 +215,7 @@ window.__ModuleLoader__.load({
       apply(ctx) {
         const dictionaries = { zh, en }
         ctx.effect(() => ctx.locale.register(NS, dictionaries), 'config-sync-lite: dictionaries')
+        const t = ctx.locale.bind(NS)
         ctx.slots.inject('main', () => ctx.slots.register({
           name: 'main',
           key: PANEL_ID,
