@@ -7,7 +7,32 @@
 - ⬜ **只剩 npm publish**（账号 2FA：用动态码或带 Bypass 2FA 的 token）
 - ⬜ 发布成功后再提交 awesome-dsh-plugin 的 PR
 
-## 1. npm（必须用官方源）
+## 1. npm：走 GitHub Actions（推荐，不受本机 2FA 限制）
+
+仓库已带 `.github/workflows/publish.yml`：打 tag `v*` 或手动 Run workflow 时，在 Actions 里跑测试后
+用 `secrets.NPM_TOKEN` 发布。
+
+一次性设置：
+
+1. npmjs.com → Access Tokens → Generate New Token → **Granular Access Token**
+   - Permissions：`Read and write`
+   - Packages：选 `dsh-config-sync-lite`（或 All packages）
+   - **勾上 Bypass 2FA**（关键，否则 CI 里也会 403）
+   - 记下令牌（只显示一次；granular token 有有效期，最长 90 天）
+2. GitHub 仓库 → Settings → Secrets and variables → Actions → New repository secret
+   - Name：`NPM_TOKEN`
+   - Secret：刚才的令牌
+3. 发布：Actions → **publish** → Run workflow（或推送 tag，见下）
+
+带 tag 发布（版本号必须与 `package.json` 一致）：
+
+```sh
+git tag v0.1.0 && git push origin v0.1.0
+```
+
+### 另一条路：本机发布（需要动态码或本地 token）
+
+
 
 本机默认 registry 是 `registry.npmmirror.com`（不能发布），包内已设
 `publishConfig.registry = https://registry.npmjs.org/`，所以发布时会自动走官方源。
