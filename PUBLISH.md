@@ -1,7 +1,11 @@
 # 发布清单（dsh-config-sync-lite）
 
-当前状态：包已就绪，`npm pack` / `npm publish --dry-run` 通过（12 个文件，~14 kB）。
-**卡在两件需要你账号的事**：npm 登录、GitHub 仓库（市场投稿只收 github.com 链接）。
+当前状态：
+
+- ✅ **源码已推上 GitHub**（`mobius-2046/dsh-config-sync-lite`，main），`assets/icon-180.png` 的 raw 链接已可用（200 / 180×180 PNG）
+- ✅ 包已就绪：`npm pack` / `npm publish --dry-run` 通过
+- ⬜ **只剩 npm publish**（账号 2FA：用动态码或带 Bypass 2FA 的 token）
+- ⬜ 发布成功后再提交 awesome-dsh-plugin 的 PR
 
 ## 1. npm（必须用官方源）
 
