@@ -10,7 +10,7 @@ const root = mkdtempSync(join(tmpdir(), 'csl-host-'))
 process.env.DSH_HOME = join(root, 'home')
 const { apply, routes } = await import('../index.js')
 
-test('六个路由全部注册到 connection.fetch', () => {
+test('八个路由全部注册到 connection.fetch', () => {
   const registered = []
   const ctx = {
     inject: (deps, fn) => fn({
@@ -24,12 +24,14 @@ test('六个路由全部注册到 connection.fetch', () => {
   assert.deepEqual(paths, [
     '/api/config-sync-lite/apply',
     '/api/config-sync-lite/backups',
+    '/api/config-sync-lite/init',
     '/api/config-sync-lite/pull',
     '/api/config-sync-lite/push',
     '/api/config-sync-lite/restore',
+    '/api/config-sync-lite/settings',
     '/api/config-sync-lite/status',
   ])
-  assert.equal(routes.length, 6)
+  assert.equal(routes.length, 8)
 })
 
 test('status 路由对真实仓库返回 JSON', async () => {
@@ -58,4 +60,54 @@ test('restore 缺少 backup 参数时返回 400', async () => {
     method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}',
   }))
   assert.equal(res.status, 400)
+})
+
+test('settings：保存后 resolve 生效，非法远端被拒', async () => {
+  const core = await import('../lib/core.js')
+  const route = routes.find((r) => r.path.endsWith('/settings'))
+  const save = await route.fetch(new Request('http://x/api/config-sync-lite/settings', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ remoteUrl: 'git@gitee.com:someone/sync.git', branch: 'trunk' }),
+  }))
+  const saved = await save.json()
+  assert.equal(saved.ok, true)
+  const eff = core.resolveConfig()
+  assert.equal(eff.remoteUrl, 'git@gitee.com:someone/sync.git')
+  assert.equal(eff.branch, 'trunk')
+
+  const bad = await route.fetch(new Request('http://x/api/config-sync-lite/settings', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ remoteUrl: 'not-a-url' }),
+  }))
+  assert.equal(bad.status, 500)
+  const err = await bad.json()
+  assert.match(err.error, /远端地址/)
+})
+
+test('init：从空目录建仓库、推到一个本地 bare 远端', async () => {
+  const core = await import('../lib/core.js')
+  const { execFileSync } = await import('node:child_process')
+  const { mkdtempSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const dir = mkdtempSync(join(tmpdir(), 'csl-init-'))
+  const bare = join(dir, 'remote.git')
+  execFileSync('git', ['init', '-q', '--bare', '-b', 'main', bare])
+  const repo = join(dir, 'local')
+
+  // 本机 profile 先就位，capture 才有东西可抓
+  const { mkdirSync, writeFileSync } = await import('node:fs')
+  mkdirSync(join(process.env.DSH_HOME, 'profiles', 'desktop'), { recursive: true })
+  writeFileSync(join(process.env.DSH_HOME, 'profiles/desktop/package.json'), '{"name":"p"}\n')
+
+  const route = routes.find((r) => r.path.endsWith('/init'))
+  const res = await route.fetch(new Request('http://x/api/config-sync-lite/init', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ repo, remoteUrl: bare, branch: 'main' }),
+  }))
+  const out = await res.json()
+  assert.equal(out.ok, true, out.error)
+  assert.equal(core.repoState(repo), 'ok')
+  const refs = execFileSync('git', ['--git-dir', bare, 'for-each-ref', '--format=%(refname)'], { encoding: 'utf8' })
+  assert.match(refs, /refs\/heads\/main/)
 })

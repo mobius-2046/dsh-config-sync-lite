@@ -6,6 +6,21 @@
 
 它不做全量备份工具做的事——**只同步配置**，不碰会话、工作区、`node_modules` 和凭据。这带来两个好处：仓库小、可以 git diff 逐条 review；坏处是会话记录不会跟着走。
 
+## 同步设置
+
+四项都可在面板里改，存在 `$DSH_HOME/dsh-config-sync-lite.json`（跟本机走，不随仓库同步）：
+
+- **本机仓库目录** —— 默认 `~/dsh-config`
+- **远端地址** —— `https://`、`ssh://`、`git@host:path`、`file://`，或一个绝对路径（本机/网络盘目录）
+- **分支** —— 默认 `main`
+- **profile** —— 默认 `desktop`，决定读写 `profiles/<name>/`
+
+生效顺序：设置文件 → 环境变量（`DSH_CONFIG_REPO` / `DSH_CONFIG_REMOTE` / `DSH_PROFILE`）→ 内置默认。
+地址与路径都会做格式校验，非法值直接拒绝并说明原因，不会写到一半。
+
+没有仓库时，面板提供**初始化仓库**：`git init` → `git remote add` → 抓本机 → 提交 → `push -u`。
+远端已有内容时不要初始化，用「拉取并应用」。
+
 ## 面板
 
 侧栏「配置同步」：

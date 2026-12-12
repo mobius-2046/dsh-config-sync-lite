@@ -44,6 +44,20 @@ window.__ModuleLoader__.load({
       profileFiles: 'profile 文件',
       globalAgents: '全局 AGENTS.md',
       hint: '推送 = 抓本机 → 提交 → 推送；拉取 = 语义合并 → 提交 → 铺到本机（覆盖前自动备份）。',
+      settings: '同步设置',
+      edit: '修改',
+      cancel: '取消',
+      save: '保存',
+      repoPath: '本机仓库目录',
+      remoteUrl: '远端地址',
+      branch: '分支',
+      profile: 'profile',
+      effectiveRepo: '生效目录',
+      effectiveRemote: '生效远端',
+      settingsHint: '留空则用默认值；远端支持 https://、ssh://、git@host:path、file:// 或绝对路径。',
+      initTitle: '还没有同步仓库',
+      initHint: '填一个远端地址，插件会建仓库、抓取本机配置、提交并推送。也可以先保存「同步设置」再回来初始化。',
+      init: '初始化仓库',
       missingRepo: '没有找到仓库。先把仓库 clone 到 ~/dsh-config，或用环境变量 DSH_CONFIG_REPO 指定路径。',
       gitMissing: '这台机器找不到 git，状态里的“待推送/待拉取”不可信；装好 git 再刷新。',
       profile: 'profile',
@@ -79,6 +93,20 @@ window.__ModuleLoader__.load({
       profileFiles: 'profile files',
       globalAgents: 'global AGENTS.md',
       hint: 'Push = capture → commit → push. Pull = semantic merge → commit → apply (auto-backup first).',
+      settings: 'Sync settings',
+      edit: 'Edit',
+      cancel: 'Cancel',
+      save: 'Save',
+      repoPath: 'Local repo directory',
+      remoteUrl: 'Remote URL',
+      branch: 'Branch',
+      profile: 'Profile',
+      effectiveRepo: 'Effective directory',
+      effectiveRemote: 'Effective remote',
+      settingsHint: 'Empty fields fall back to defaults. Remote accepts https://, ssh://, git@host:path, file:// or an absolute path.',
+      initTitle: 'No sync repository yet',
+      initHint: 'Enter a remote URL and the plugin will create the repo, capture this machine, commit and push. You can also save Sync settings first.',
+      init: 'Initialize repository',
       missingRepo: 'No repo found. Clone it to ~/dsh-config or set DSH_CONFIG_REPO.',
       gitMissing: 'git is not on PATH, so ahead/behind numbers are unreliable. Install git and refresh.',
       profile: 'profile',
@@ -115,6 +143,10 @@ window.__ModuleLoader__.load({
       const [backups, setBackups] = React.useState([])
       const [busy, setBusy] = React.useState('')
       const [result, setResult] = React.useState(null)
+      const [cfg, setCfg] = React.useState(null)
+      const [edit, setEdit] = React.useState(false)
+      const [form, setForm] = React.useState({ repoPath: '', remoteUrl: '', branch: '', profile: '' })
+      const [initUrl, setInitUrl] = React.useState('')
 
       const t = (key, vars) => {
         const pack = String(document.documentElement.lang || '').toLowerCase().startsWith('en') ? en : zh
@@ -135,6 +167,10 @@ window.__ModuleLoader__.load({
           const data = await res.json()
           setBackups(data.backups ?? [])
         } catch { setBackups([]) }
+        try {
+          const res = await fetch(`${API}/settings`, { credentials: 'same-origin' })
+          setCfg(await res.json())
+        } catch { setCfg(null) }
       }, [])
 
       React.useEffect(() => { load() }, [load])
@@ -153,6 +189,47 @@ window.__ModuleLoader__.load({
           setBusy('')
         }
       }
+
+      const saveSettings = async () => {
+        setBusy('settings')
+        setResult(null)
+        try {
+          const res = await fetch(`${API}/settings`, {
+            method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(form),
+          })
+          const data = await res.json()
+          setResult({ action: 'settings', ok: Boolean(data.ok), data })
+          if (data.ok) { setEdit(false); await load() }
+        } catch (error) {
+          setResult({ action: 'settings', ok: false, data: { error: String(error) } })
+        } finally { setBusy('') }
+      }
+
+      const doInit = async () => {
+        setBusy('init')
+        setResult(null)
+        try {
+          const res = await fetch(`${API}/init`, {
+            method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ remoteUrl: initUrl }),
+          })
+          const data = await res.json()
+          setResult({ action: 'init', ok: Boolean(data.ok), data })
+          await load()
+        } catch (error) {
+          setResult({ action: 'init', ok: false, data: { error: String(error) } })
+        } finally { setBusy('') }
+      }
+
+      const field = (key, label) => h('div', { style: { ...row, marginTop: 6 } },
+        h('span', { style: { ...muted, width: 110, flex: '0 0 110px' } }, label),
+        h('input', {
+          style: { flex: 1, minWidth: 220, padding: '4px 8px', borderRadius: 6, fontSize: 13, color: 'inherit', background: 'transparent', border: '1px solid var(--dsw-color-border, rgba(128,128,128,.45))' },
+          value: form[key] ?? '',
+          placeholder: key === 'remoteUrl' ? 'git@host:owner/repo.git' : key === 'repoPath' ? '~/dsh-config' : key === 'profile' ? 'desktop' : 'main',
+          onChange: (e) => setForm({ ...form, [key]: e.target.value }),
+        }))
 
       const stateText = status?.state === 'ok' ? t('stateOk') : status?.state === 'missing' ? t('stateMissing') : t('stateNorepo')
       const tone = status?.state !== 'ok' ? 'bad' : status?.diverged ? 'bad' : status?.behind || (status?.ahead > 0) || status?.dirty ? 'warn' : 'ok'
@@ -189,6 +266,43 @@ window.__ModuleLoader__.load({
           h('button', { style: btn(true), disabled: Boolean(busy) || status?.state !== 'ok', onClick: () => run('push', { method: 'POST' }) }, busy === 'push' ? t('busy') : t('push')),
           h('button', { style: btn(false), disabled: Boolean(busy) || status?.state !== 'ok', onClick: () => run('pull', { method: 'POST' }) }, busy === 'pull' ? t('busy') : t('pull')),
           h('button', { style: btn(false), disabled: Boolean(busy) || status?.state !== 'ok', onClick: () => run('apply', { method: 'POST' }) }, busy === 'apply' ? t('busy') : t('applyOnly'))),
+
+        h('div', { style: box },
+          h('div', { style: { ...row, justifyContent: 'space-between' } },
+            h('strong', null, t('settings')),
+            h('button', {
+              style: btn(false),
+              disabled: Boolean(busy),
+              onClick: () => {
+                if (!edit) {
+                  const s = cfg?.settings ?? {}
+                  setForm({ repoPath: s.repoPath ?? '', remoteUrl: s.remoteUrl ?? '', branch: s.branch ?? '', profile: s.profile ?? '' })
+                }
+                setEdit(!edit)
+              },
+            }, edit ? t('cancel') : t('edit'))),
+          cfg ? h('div', { style: row }, h('span', { style: muted }, t('effectiveRepo')), h('code', null, cfg.effective?.repo ?? '')) : null,
+          cfg ? h('div', { style: row }, h('span', { style: muted }, t('effectiveRemote')), h('code', null, cfg.effective?.remoteUrl || '—')) : null,
+          edit ? h('div', null,
+            field('repoPath', t('repoPath')),
+            field('remoteUrl', t('remoteUrl')),
+            field('branch', t('branch')),
+            field('profile', t('profile')),
+            h('div', { style: { ...row, marginTop: 8 } },
+              h('button', { style: btn(true), disabled: Boolean(busy), onClick: saveSettings }, busy === 'settings' ? t('busy') : t('save')),
+              h('span', { style: muted }, t('settingsHint')))) : null),
+
+        status && status.state !== 'ok' ? h('div', { style: box },
+          h('strong', null, t('initTitle')),
+          h('div', { style: muted }, t('initHint')),
+          h('div', { style: { ...row, marginTop: 8 } },
+            h('input', {
+              style: { flex: 1, minWidth: 220, padding: '4px 8px', borderRadius: 6, fontSize: 13, color: 'inherit', background: 'transparent', border: '1px solid var(--dsw-color-border, rgba(128,128,128,.45))' },
+              placeholder: 'git@host:owner/repo.git',
+              value: initUrl,
+              onChange: (e) => setInitUrl(e.target.value),
+            }),
+            h('button', { style: btn(true), disabled: Boolean(busy) || !initUrl.trim(), onClick: doInit }, busy === 'init' ? t('busy') : t('init')))) : null,
 
         h('div', { style: muted }, t('hint')),
 

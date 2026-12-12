@@ -4,7 +4,8 @@
 // 不注册任何工具、不占用 session 状态，面板关掉也不影响 Host。
 
 import {
-  apply as applyRepo, defaultRepoPath, listBackups, pullFlow, pushFlow, pruneBackups, restore, status,
+  apply as applyRepo, defaultRepoPath, initRepo, listBackups, pruneBackups, pullFlow, pushFlow,
+  readSettings, resolveConfig, restore, status, writeSettings,
 } from './lib/core.js'
 
 const PREFIX = '/api/config-sync-lite'
@@ -39,6 +40,40 @@ export const routes = [
       try {
         const wantsFetch = /[?&]fetch=1\b/.test(String(request.url))
         return json({ ok: true, ...status(repoOf(request), { fetch: wantsFetch }) })
+      } catch (error) { return fail(error) }
+    },
+  },
+  {
+    path: `${PREFIX}/settings`,
+    methods: ['GET', 'POST'],
+    requestBody: 'buffered',
+    fetch: async (request) => {
+      try {
+        if (request.method === 'GET') {
+          return json({ ok: true, settings: readSettings(), effective: resolveConfig() })
+        }
+        const body = await bodyOf(request)
+        const saved = writeSettings({
+          repoPath: body.repoPath, remoteUrl: body.remoteUrl, branch: body.branch, profile: body.profile,
+        })
+        return json({ ok: true, settings: saved, effective: resolveConfig() })
+      } catch (error) { return fail(error) }
+    },
+  },
+  {
+    path: `${PREFIX}/init`,
+    methods: ['POST'],
+    requestBody: 'buffered',
+    fetch: async (request) => {
+      try {
+        const body = await bodyOf(request)
+        const cfg = resolveConfig()
+        const result = initRepo({
+          repo: body.repo || cfg.repo,
+          remoteUrl: body.remoteUrl || cfg.remoteUrl,
+          branch: body.branch || cfg.branch,
+        })
+        return json({ ok: true, ...result })
       } catch (error) { return fail(error) }
     },
   },

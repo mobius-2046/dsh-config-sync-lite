@@ -19,10 +19,27 @@
 
 ## 配置
 
-| 环境变量 | 默认值 | 说明 |
-|---|---|---|
-| `DSH_CONFIG_REPO` | `~/dsh-config` | 配置仓库路径（仓库里是 `profile/` 与 `global/`，见下） |
-| `DSH_PROFILE` | `desktop` | 同步哪个 profile：读写 `profiles/<name>/` |
+面板里的「**同步设置**」可以改四项，保存在 `$DSH_HOME/dsh-config-sync-lite.json`：
+
+| 设置项 | 环境变量兜底 | 默认值 | 说明 |
+|---|---|---|---|
+| 本机仓库目录 | `DSH_CONFIG_REPO` | `~/dsh-config` | 同步仓库放在哪；支持 `~/…` 与绝对路径 |
+| 远端地址 | `DSH_CONFIG_REMOTE` | 空 | `https://`、`ssh://`、`git@host:path`、`file://` 或绝对路径（本机/网络盘目录也行） |
+| 分支 | — | `main` | 推拉用的分支 |
+| profile | `DSH_PROFILE` | `desktop` | 读写 `profiles/<name>/` |
+
+生效顺序：设置文件 → 环境变量 → 内置默认。设置不进仓库（跟本机走）。
+
+## 首次使用：初始化仓库
+
+没有仓库时面板会显示「还没有同步仓库」，填远端地址点**初始化仓库**，插件会：
+
+1. `git init`（指定分支）
+2. `git remote add origin <你的地址>`
+3. 抓本机 profile 的四个文件 + 全局 `AGENTS.md`
+4. 提交并 `git push -u origin <分支>`
+
+远端可以是空仓库；如果远端已有别人的内容，就别初始化——用**拉取并应用**。
 
 仓库布局：
 
