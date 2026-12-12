@@ -93,3 +93,33 @@ test('restore：拒绝非法名，合法备份可回滚', () => {
   assert.equal(out.restored, latest.name)
   assert.ok(existsSync(out.previous), '回滚前应再留一份')
 })
+
+test('files / includeAgents / backupKeep 可配置', async () => {
+  const { mkdirSync, readdirSync, writeFileSync } = await import('node:fs')
+  // 只同步 package.json，且不碰 AGENTS.md
+  core.writeSettings({ files: ['package.json'], includeAgents: false })
+  assert.deepEqual(core.resolveConfig().files, ['package.json'])
+  assert.equal(core.resolveConfig().includeAgents, false)
+
+  const repo2 = join(root, 'repo2')
+  mkdirSync(repo2, { recursive: true })
+  sh(repo2, 'init', '-q', '-b', 'main')
+  const written = core.capture(repo2)
+  assert.deepEqual(written, ['profile/package.json'])
+
+  // 备份保留数量：造 5 个备份，只留 2 个
+  const backupsDir = join(HOME, 'backups')
+  for (let i = 0; i < 5; i++) mkdirSync(join(backupsDir, `profile-test-${i}`), { recursive: true })
+  const removed = core.pruneBackups(2)
+  assert.ok(removed >= 4, `应清理掉多余备份，实际 ${removed}`)
+  assert.ok(readdirSync(backupsDir).length <= 2 + 1, '最多留下 2 个（可能还有一次 apply 产生的）')
+
+  // 恢复默认，避免影响其它测试
+  core.writeSettings({ files: ['package.json', 'cordis.patch.yml', 'pnpm-workspace.yaml', 'pnpm-lock.yaml'], includeAgents: true, backupKeep: 10 })
+})
+
+test('非法文件清单被拒', () => {
+  assert.throws(() => core.writeSettings({ files: ['../evil.json'] }), /文件名不合法/)
+  assert.throws(() => core.writeSettings({ files: [] }), /至少保留一个/)
+  assert.throws(() => core.writeSettings({ backupKeep: 0 }), /1–200/)
+})

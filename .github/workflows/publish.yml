@@ -52,3 +52,21 @@ jobs:
             exit 1
           fi
           npm publish
+
+      # 发布成功后 registry 的 packument 有缓存延迟（实测可达数分钟），
+      # 这里轮询核对，确保「绿」等于「真的能装上」，而不是静默失败。
+      - name: verify on npm
+        run: |
+          name=$(node -p "require('./package.json').name")
+          version=$(node -p "require('./package.json').version")
+          for i in $(seq 1 8); do
+            got=$(npm view "${name}@${version}" version --registry=https://registry.npmjs.org/ 2>/dev/null || true)
+            if [ "$got" = "$version" ]; then
+              echo "npm 上已可见 ${name}@${version}（第 ${i} 次查询）"
+              exit 0
+            fi
+            echo "第 ${i} 次查询还没看到（缓存传播中），20 秒后重试"
+            sleep 20
+          done
+          echo "::error::npm 上查不到 ${name}@${version}，发布没有真正生效" >&2
+          exit 1

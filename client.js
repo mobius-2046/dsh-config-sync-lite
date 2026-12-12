@@ -58,6 +58,10 @@ window.__ModuleLoader__.load({
       initTitle: '还没有同步仓库',
       initHint: '填一个远端地址，插件会建仓库、抓取本机配置、提交并推送。也可以先保存「同步设置」再回来初始化。',
       init: '初始化仓库',
+      files: '同步的文件',
+      includeAgents: '同步全局 AGENTS.md',
+      backupKeep: '备份保留数量',
+      filesHint: '逗号分隔，限定在 profile 目录下的文件名；留空用默认四个。',
       missingRepo: '没有找到仓库。先把仓库 clone 到 ~/dsh-config，或用环境变量 DSH_CONFIG_REPO 指定路径。',
       gitMissing: '这台机器找不到 git，状态里的“待推送/待拉取”不可信；装好 git 再刷新。',
       profile: 'profile',
@@ -107,6 +111,10 @@ window.__ModuleLoader__.load({
       initTitle: 'No sync repository yet',
       initHint: 'Enter a remote URL and the plugin will create the repo, capture this machine, commit and push. You can also save Sync settings first.',
       init: 'Initialize repository',
+      files: 'Files to sync',
+      includeAgents: 'Sync global AGENTS.md',
+      backupKeep: 'Backups to keep',
+      filesHint: 'Comma separated file names inside the profile directory; empty means the default four.',
       missingRepo: 'No repo found. Clone it to ~/dsh-config or set DSH_CONFIG_REPO.',
       gitMissing: 'git is not on PATH, so ahead/behind numbers are unreliable. Install git and refresh.',
       profile: 'profile',
@@ -145,7 +153,7 @@ window.__ModuleLoader__.load({
       const [result, setResult] = React.useState(null)
       const [cfg, setCfg] = React.useState(null)
       const [edit, setEdit] = React.useState(false)
-      const [form, setForm] = React.useState({ repoPath: '', remoteUrl: '', branch: '', profile: '' })
+      const [form, setForm] = React.useState({ repoPath: '', remoteUrl: '', branch: '', profile: '', files: '', includeAgents: true, backupKeep: '' })
       const [initUrl, setInitUrl] = React.useState('')
 
       const t = (key, vars) => {
@@ -229,6 +237,7 @@ window.__ModuleLoader__.load({
           value: form[key] ?? '',
           placeholder: key === 'remoteUrl' ? 'git@host:owner/repo.git' : key === 'repoPath' ? '~/dsh-config' : key === 'profile' ? 'desktop' : 'main',
           onChange: (e) => setForm({ ...form, [key]: e.target.value }),
+          placeholder: key === 'files' ? 'package.json, cordis.patch.yml' : (key === 'backupKeep' ? '10' : undefined),
         }))
 
       const stateText = status?.state === 'ok' ? t('stateOk') : status?.state === 'missing' ? t('stateMissing') : t('stateNorepo')
@@ -276,7 +285,13 @@ window.__ModuleLoader__.load({
               onClick: () => {
                 if (!edit) {
                   const s = cfg?.settings ?? {}
-                  setForm({ repoPath: s.repoPath ?? '', remoteUrl: s.remoteUrl ?? '', branch: s.branch ?? '', profile: s.profile ?? '' })
+                  setForm({
+                    repoPath: s.repoPath ?? '', remoteUrl: s.remoteUrl ?? '', branch: s.branch ?? '',
+                    profile: s.profile ?? '',
+                    files: Array.isArray(s.files) ? s.files.join(', ') : (s.files ?? ''),
+                    includeAgents: s.includeAgents !== false,
+                    backupKeep: s.backupKeep ?? '',
+                  })
                 }
                 setEdit(!edit)
               },
@@ -288,6 +303,14 @@ window.__ModuleLoader__.load({
             field('remoteUrl', t('remoteUrl')),
             field('branch', t('branch')),
             field('profile', t('profile')),
+            field('files', t('files')),
+            h('div', { style: { ...row, marginTop: 6 } },
+              h('span', { style: { ...muted, width: 110, flex: '0 0 110px' } }, t('includeAgents')),
+              h('input', {
+                type: 'checkbox', checked: form.includeAgents !== false,
+                onChange: (e) => setForm({ ...form, includeAgents: e.target.checked }),
+              })),
+            field('backupKeep', t('backupKeep')),
             h('div', { style: { ...row, marginTop: 8 } },
               h('button', { style: btn(true), disabled: Boolean(busy), onClick: saveSettings }, busy === 'settings' ? t('busy') : t('save')),
               h('span', { style: muted }, t('settingsHint')))) : null),

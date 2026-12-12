@@ -27,6 +27,9 @@
 | 远端地址 | `DSH_CONFIG_REMOTE` | 空 | `https://`、`ssh://`、`git@host:path`、`file://` 或绝对路径（本机/网络盘目录也行） |
 | 分支 | — | `main` | 推拉用的分支 |
 | profile | `DSH_PROFILE` | `desktop` | 读写 `profiles/<name>/` |
+| 同步的文件 | — | `package.json`、`cordis.patch.yml`、`pnpm-workspace.yaml`、`pnpm-lock.yaml` | 逗号分隔，只能是 profile 目录下的普通文件名 |
+| 同步全局 AGENTS.md | — | 开 | 关掉就完全不动 `$DSH_HOME/AGENTS.md` |
+| 备份保留数量 | — | `10` | 1–200，超出自动清理最旧的 |
 
 生效顺序：设置文件 → 环境变量 → 内置默认。设置不进仓库（跟本机走）。
 

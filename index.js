@@ -55,6 +55,7 @@ export const routes = [
         const body = await bodyOf(request)
         const saved = writeSettings({
           repoPath: body.repoPath, remoteUrl: body.remoteUrl, branch: body.branch, profile: body.profile,
+          files: body.files, includeAgents: body.includeAgents, backupKeep: body.backupKeep,
         })
         return json({ ok: true, settings: saved, effective: resolveConfig() })
       } catch (error) { return fail(error) }

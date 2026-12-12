@@ -14,6 +14,9 @@
 - **远端地址** —— `https://`、`ssh://`、`git@host:path`、`file://`，或一个绝对路径（本机/网络盘目录）
 - **分支** —— 默认 `main`
 - **profile** —— 默认 `desktop`，决定读写 `profiles/<name>/`
+- **同步的文件** —— 默认四个；可只同步 `package.json` 之类，逗号分隔
+- **同步全局 AGENTS.md** —— 关掉后完全不碰 `$DSH_HOME/AGENTS.md`
+- **备份保留数量** —— 默认 10，1–200；每次动作后清理多余备份
 
 生效顺序：设置文件 → 环境变量（`DSH_CONFIG_REPO` / `DSH_CONFIG_REMOTE` / `DSH_PROFILE`）→ 内置默认。
 地址与路径都会做格式校验，非法值直接拒绝并说明原因，不会写到一半。
