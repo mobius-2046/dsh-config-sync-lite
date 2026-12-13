@@ -81,7 +81,10 @@ test('同一个依赖两边改成不同版本 → 报冲突且不铺开', () => 
 
   const res = core.pullFlow(repo)
   assert.equal(res.conflicts.length, 1)
-  assert.match(res.conflicts[0], /dsh-lsp-actions/)
+  assert.match(res.conflicts[0].message, /dsh-lsp-actions/)
+  assert.equal(res.conflicts[0].kind, 'dependency')
+  assert.equal(res.conflicts[0].local, '0.5.29')
+  assert.equal(res.conflicts[0].remote, '0.5.30')
   assert.equal(res.applied, null, '有冲突时不能铺开')
 })
 

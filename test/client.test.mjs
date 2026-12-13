@@ -54,8 +54,8 @@ test('注册 main、sidebar.panellist 与 settings.section，label 走文案表'
 
 test('client 用到的每个文案键在 zh/en 里都存在', () => {
   const { zh, en } = loadModule().__test
-  const keys = [...source.matchAll(/\bt\('([A-Za-z][A-Za-z0-9]*)'/g)].map((m) => m[1])
-  assert.ok(keys.length > 10, `应提取到足够多的文案键，实际 ${keys.length}`)
+  const keys = [...source.matchAll(/\b(?:t|tr)\('([A-Za-z][A-Za-z0-9]*)'/g)].map((m) => m[1])
+  assert.ok(keys.length > 40, `应提取到足够多的文案键，实际 ${keys.length}`)
   for (const key of new Set(keys)) {
     assert.ok(key in zh, `zh 缺少 ${key}`)
     assert.ok(key in en, `en 缺少 ${key}`)
